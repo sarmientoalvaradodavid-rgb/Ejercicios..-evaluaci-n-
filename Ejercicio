@@ -1,0 +1,54 @@
+Sistema Inteligente de Bombeo de Agua
+
+Estados posibles: vacio, bajo, medio, lleno
+
+Ejemplo de estado inicial
+estado_cisterna(lleno).
+estado_tk1(bajo).
+estado_tk2(medio).
+
+Restricciones de seguridad
+ La cisterna no puede quedarse vacía
+seguridad_cisterna :
+    estado_cisterna(Estado),
+    Estado \= vacio.
+
+Apagar la bomba si ambos tanques están llenos
+apagar_bomba :-
+    estado_tk1(lleno),
+    estado_tk2(lleno).
+
+ Lógica de operación de la bomba
+
+ Encender la bomba si al menos un tanque está bajo
+ y la cisterna tiene suficiente agua
+encender_bomba :-
+    seguridad_cisterna,
+    (estado_tk1(bajo); estado_tk2(bajo)),
+    estado_cisterna(Estado),
+    Estado \= vacio,
+    Estado \= bajo.
+
+Regla principal de control
+
+operar_bomba(accion(encender)) :-
+    encender_bomba,
+    \+ apagar_bomba.
+
+operar_bomba(accion(apagar)) :-
+    apagar_bomba.
+
+operar_bomba(accion(apagar)) :-
+    \+ seguridad_cisterna.
+
+Ejemplos de consultas
+
+  operar_bomba(Accion).
+  Accion = accion(encender).   % Se enciende porque hay agua y un tanque está bajo
+  retract(estado_tk1(bajo)), assert(estado_tk1(lleno)),
+  retract(estado_tk2(medio)), assert(estado_tk2(lleno)),
+   operar_bomba(Accion).
+   Accion = accion(apagar).     % Ambos tanques llenos → bomba apagada
+   retract(estado_cisterna(lleno)), assert(estado_cisterna(vacio)),
+    operar_bomba(Accion).
+    Accion = accion(apagar).     % Cisterna vacía → bomba apagada
